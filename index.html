@@ -1,310 +1,940 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Книжная полка путешественника</title>
+<title>My Travel Journal — Книжное путешествие</title>
+
 <style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; color: #f4e7d3;
-    font-family: "Segoe UI", Roboto, Arial, sans-serif;
-    background: #2b1c12 radial-gradient(ellipse at 50% 0%, #4a3120 0%, #24170f 70%);
-  }
-  header { text-align: center; padding: 28px 16px 10px; }
-  h1 { margin: 0 0 6px; font-size: clamp(22px, 4vw, 34px); }
-  .subtitle { margin: 0 0 18px; opacity: .75; font-size: 15px; }
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&display=swap');
 
-  .panel { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
-  .progress-wrap { width: min(320px, 80vw); }
-  .bar { height: 10px; background: rgba(0,0,0,.35); border-radius: 20px; overflow: hidden; }
-  .bar span { display: block; height: 100%; width: 0; border-radius: 20px;
-    background: linear-gradient(90deg, #e8b04b, #f6dd9a); transition: width .4s; }
-  .progress-text { font-size: 13px; opacity: .8; margin-top: 6px; }
+:root {
+  --paper:#fffdf7;
+  --ink:#39433d;
+  --muted:#8d958c;
+  --pink:#f3d9d6;
+  --green:#dce8d9;
+  --blue:#dce9ef;
+  --yellow:#f5e9c9;
+  --lavender:#e8e1ef;
+  --accent:#81977d;
+  --shadow:0 12px 35px rgba(81,76,62,.09);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  background:
+    radial-gradient(ellipse at 10% 10%,#f5e8df 0,transparent 35%),
+    radial-gradient(ellipse at 90% 80%,#e6eee4 0,transparent 35%),
+    #f6f2e9;
+  color:var(--ink);
+  font-family:'DM Sans',sans-serif;
+}
+button{font:inherit;cursor:pointer}
+.page{width:min(1120px,calc(100% - 32px));margin:auto;padding:30px 0 55px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}
+.logo{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.5px;font-size:17px}
+.logo-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:14px;background:var(--green);font-size:22px;transform:rotate(-5deg)}
+.top-note{color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+.hero{position:relative;padding:40px 42px;background:var(--paper);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:25px}
+.hero:after{content:"✈";position:absolute;right:55px;top:30px;font-size:75px;color:#e6e9dc;transform:rotate(-15deg)}
+.eyebrow{color:#8b9b80;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-2px;margin:13px 0;max-width:600px}
+.hero h1 span{color:#91a88c}
+.hero p{color:#828a80;line-height:1.7;max-width:490px;font-size:14px}
+.hero-sticker{position:absolute;right:65px;bottom:25px;background:var(--pink);padding:11px 17px;border-radius:5px;transform:rotate(7deg);font-family:'Caveat',cursive;font-size:20px;color:#876e6a}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:30px}
+.stat{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);border-radius:17px;padding:16px 19px}
+.stat-number{font-size:25px;font-weight:800}
+.stat-label{color:var(--muted);font-size:11px;margin-top:4px}
+.progress-track{height:6px;border-radius:20px;background:#eae8df;margin-top:12px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:#91aa8d;border-radius:20px;transition:width .4s}
+.section-heading{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:35px 0 17px}
+.section-heading h2{margin:0;font-size:23px;letter-spacing:-.7px}
+.handwriting{color:#a0a18d;font-family:'Caveat',cursive;font-size:20px}
+.continents{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.filter{border:1px solid #e8e5db;background:rgba(255,255,255,.7);color:#777e74;padding:9px 15px;border-radius:30px;font-size:12px;transition:.2s}
+.filter:hover,.filter.active{background:#80967d;border-color:#80967d;color:white}
+.books{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.book{position:relative;min-height:205px;border:0;border-radius:17px;padding:19px 16px;text-align:left;color:var(--ink);overflow:hidden;box-shadow:0 5px 16px rgba(80,75,60,.06);transition:transform .25s,box-shadow .25s}
+.book:hover{transform:translateY(-5px) rotate(-1deg);box-shadow:0 13px 26px rgba(80,75,60,.12)}
+.book:nth-child(5n+1){background:#f0dfda}
+.book:nth-child(5n+2){background:#dfe9dd}
+.book:nth-child(5n+3){background:#e0e9ef}
+.book:nth-child(5n+4){background:#f1e8cf}
+.book:nth-child(5n){background:#e9e1ef}
+.book-top{display:flex;justify-content:space-between;align-items:center}
+.book-flag{font-size:27px}
+.book-stamp{font-size:9px;border:1px dashed rgba(75,85,70,.35);padding:5px 7px;border-radius:5px;transform:rotate(5deg);color:#758171}
+.book-illustration{font-size:37px;margin:15px 0 7px}
+.book-name{font-weight:800;font-size:15px}
+.book-continent{color:#858b7f;font-size:10px;margin-top:5px}
+.read-mark{position:absolute;bottom:13px;right:14px;font-size:18px}
+.book.read{outline:2px solid #91aa8d;outline-offset:-3px}
+.empty-message{display:none;padding:35px;text-align:center;color:var(--muted)}
+.journal{margin-top:42px;padding:27px;background:#fffdf8;border-radius:22px;box-shadow:var(--shadow)}
+.journal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:19px}
+.journal-head h2{margin:0;font-size:22px}
+.journal-stamps{display:flex;flex-wrap:wrap;gap:9px}
+.stamp{display:grid;place-items:center;width:48px;height:48px;border:1px dashed #d8d6c9;border-radius:50%;color:#c4c4b8;font-size:20px;opacity:.55;filter:grayscale(1)}
+.stamp.earned{opacity:1;filter:none;border:1px dashed #8ca48a;background:#edf3e9;transform:rotate(-7deg)}
+.reset{border:0;background:transparent;color:#a1a198;font-size:11px;text-decoration:underline}
+.footer-note{text-align:center;margin-top:32px;color:#a4a294;font-family:'Caveat',cursive;font-size:20px}
 
-  .btn { border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08);
-    color: #f4e7d3; padding: 9px 16px; border-radius: 30px; cursor: pointer;
-    font-size: 14px; transition: .2s; }
-  .btn:hover { background: rgba(255,255,255,.2); }
-
-  main { max-width: 900px; margin: 0 auto; padding: 10px 14px 50px; }
-  .shelf { margin-bottom: 30px; }
-  .plaque { display: inline-block; margin: 0 0 8px 8px; padding: 3px 14px; font-size: 13px;
-    letter-spacing: 1px; text-transform: uppercase; color: #3a2a12; border-radius: 4px;
-    background: linear-gradient(#f0cf8c, #c99b45); box-shadow: 0 2px 4px rgba(0,0,0,.4); }
-  .books { display: flex; align-items: flex-end; gap: 9px; padding: 0 16px;
-    min-height: 250px; overflow-x: auto; }
-  .board { height: 16px; border-radius: 3px;
-    background: linear-gradient(#96612f, #5d3a1a);
-    box-shadow: 0 12px 20px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.2); }
-  .decor { margin-left: auto; padding-left: 18px; font-size: 34px; opacity: .85; user-select: none; }
-
-  /* КНИГА (корешок) */
-  .book {
-    position: relative; flex: 0 0 auto; width: 60px; border: 0; cursor: pointer;
-    padding: 12px 6px; color: #fff; background-color: var(--c);
-    background-image: linear-gradient(90deg, rgba(0,0,0,.4), rgba(255,255,255,.18) 20%,
-      rgba(255,255,255,0) 50%, rgba(0,0,0,.3));
-    border-radius: 4px 8px 8px 4px;
-    box-shadow: inset 0 0 0 1px rgba(0,0,0,.3), 3px 5px 12px rgba(0,0,0,.5);
-    writing-mode: vertical-rl; text-orientation: mixed;
-    display: flex; align-items: center; gap: 10px;
-    font-size: 15px; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.5);
-    transform-origin: bottom center; transition: transform .25s, box-shadow .25s;
-  }
-  .book:hover, .book:focus-visible { transform: translateY(-20px) rotate(-2deg);
-    box-shadow: 0 14px 22px rgba(0,0,0,.55); outline: none; }
-  .book .icon { font-size: 20px; }
-  .book.read::after { content: "★"; writing-mode: horizontal-tb; position: absolute;
-    bottom: 5px; left: 50%; transform: translateX(-50%); color: #ffdd8a; font-size: 14px; }
-
-  /* КАРТОЧКА СТРАНЫ */
-  .overlay { position: fixed; inset: 0; display: none; place-items: center; padding: 16px;
-    background: rgba(20,12,6,.75); backdrop-filter: blur(3px); z-index: 10; }
-  .overlay.open { display: grid; }
-  .card { position: relative; width: min(660px, 100%); max-height: 90vh; overflow: auto;
-    background: #fdf4e3; color: #2d1f13; border-radius: 14px; padding: 28px;
-    border-left: 10px solid var(--c, #c99b45);
-    box-shadow: 0 24px 60px rgba(0,0,0,.6); animation: pop .28s ease; }
-  @keyframes pop { from { transform: scale(.9) translateY(20px); opacity: 0; } }
-  .card h2 { margin: 0 0 4px; font-size: 28px; }
-  .tag { display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 20px;
-    background: #efe0c4; color: #6b5334; }
-  .card-body { display: flex; gap: 22px; margin-top: 18px; flex-wrap: wrap; }
-  .flag { width: 190px; max-width: 100%; border-radius: 6px; border: 1px solid rgba(0,0,0,.2);
-    box-shadow: 0 4px 10px rgba(0,0,0,.2); }
-  .flag-emoji { font-size: 90px; line-height: 1; }
-  .info { flex: 1; min-width: 200px; }
-  .capital { font-size: 17px; margin: 0 0 14px; }
-  .fact { background: #fff9ea; border-left: 4px solid #e0aa4c; padding: 12px 14px;
-    border-radius: 0 8px 8px 0; font-size: 15px; line-height: 1.5; }
-  .card-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
-  .btn-dark { background: #3b2a19; color: #fdf4e3; border: 0; padding: 10px 18px;
-    border-radius: 30px; cursor: pointer; font-size: 14px; }
-  .btn-dark:hover { background: #55402a; }
-  .btn-light { background: #efe0c4; color: #3b2a19; border: 0; padding: 10px 18px;
-    border-radius: 30px; cursor: pointer; font-size: 14px; }
-  .close { position: absolute; top: 10px; right: 12px; border: 0; background: none;
-    font-size: 26px; cursor: pointer; color: #8a7355; line-height: 1; }
-  footer { text-align: center; padding: 0 16px 30px; font-size: 13px; opacity: .55; }
+/* BOOK MODAL */
+.overlay{position:fixed;inset:0;background:rgba(54,60,53,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:10;backdrop-filter:blur(5px)}
+.overlay.show{display:flex}
+.modal{position:relative;width:min(650px,100%);max-height:92vh;overflow-y:auto;background:var(--paper);border-radius:23px;padding:30px;box-shadow:0 25px 70px rgba(0,0,0,.18);animation:appear .25s ease}
+@keyframes appear{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.close{position:absolute;top:14px;right:16px;border:0;background:#f1eee6;color:#777;border-radius:50%;width:34px;height:34px;font-size:20px;z-index:2}
+.modal-top{display:flex;justify-content:space-between;align-items:center;margin:2px 40px 15px 0}
+.modal-flag{font-size:48px}
+.modal-stamp{font-family:'Caveat',cursive;color:#8fa18a;font-size:20px;border:1px dashed #a9b5a0;padding:5px 11px;transform:rotate(5deg)}
+.modal h2{font-size:32px;margin:0 0 5px;letter-spacing:-1px}
+.modal-subtitle{color:#92958a;font-size:13px;margin-bottom:19px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 12px;margin-bottom:13px}
+.tab{flex:0 0 auto;border:1px solid #e8e5db;background:#f8f6ef;color:#777e74;padding:10px 13px;border-radius:10px;font-size:12px;transition:.2s}
+.tab.active{background:#81977d;color:white;border-color:#81977d}
+.tab-content{min-height:245px}
+.tab-panel{animation:appear .2s ease}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info-card{background:#f4f2e9;border-radius:12px;padding:13px}
+.info-card small{display:block;color:#92958a;font-size:10px;margin-bottom:5px}
+.info-card strong{font-size:13px}
+.section-label{font-family:'Caveat',cursive;color:#8ca083;font-size:21px;margin:3px 0 12px}
+.place-card,.food-card,.culture-card,.fact-card{display:flex;gap:13px;padding:13px;background:#f6f3eb;border-radius:13px;margin-bottom:10px;align-items:flex-start}
+.place-icon,.food-icon,.culture-icon,.fact-icon{font-size:27px;min-width:34px;text-align:center}
+.place-card strong,.food-card strong,.culture-card strong,.fact-card strong{display:block;font-size:13px;margin-bottom:4px}
+.place-card p,.food-card p,.culture-card p,.fact-card p{font-size:12px;line-height:1.6;color:#737c72;margin:0}
+.note-paper{background:#f8f0e5;border-left:3px solid #c8d7bf;padding:16px;border-radius:4px 12px 12px 4px;line-height:1.7;font-size:13px;color:#686e64}
+.note-paper strong{color:#80967d}
+.modal-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px;padding-top:15px;border-top:1px solid #eeeae0}
+.action{border:0;padding:12px 15px;border-radius:10px;font-size:12px;font-weight:700;transition:.2s}
+.action:hover{transform:translateY(-2px)}
+.primary{background:#81977d;color:white}
+.secondary{background:#edf0e8;color:#63745f}
+@media(max-width:800px){.books{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){
+  .page{width:calc(100% - 22px);padding-top:18px}
+  .hero{padding:29px 22px}
+  .hero:after{right:15px;top:12px;font-size:45px;opacity:.7}
+  .hero-sticker{position:static;display:inline-block;margin-top:10px}
+  .top-note{display:none}
+  .books{grid-template-columns:repeat(2,1fr);gap:10px}
+  .book{min-height:180px;padding:15px 12px}
+  .stats{gap:7px}
+  .stat{padding:13px 10px}
+  .stat-number{font-size:21px}
+  .stat-label{font-size:10px}
+  .journal{padding:20px 15px}
+  .stamp{width:41px;height:41px;font-size:17px}
+  .modal{padding:24px 18px}
+  .info-grid{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
-<body>
 
-<header>
-  <h1>📚 Книжная полка путешественника</h1>
-  <p class="subtitle">Нажми на книгу — и узнаешь о стране: флаг, столица и интересный факт</p>
-  <div class="panel">
-    <div class="progress-wrap">
-      <div class="bar"><span id="barFill"></span></div>
-      <div class="progress-text" id="progressText"></div>
-    </div>
-    <button class="btn" id="randomBtn">🎲 Случайная книга</button>
-    <button class="btn" id="resetBtn">↺ Сбросить прогресс</button>
+<body>
+<div class="page">
+
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon">📖</div>
+    <span>MY TRAVEL JOURNAL</span>
   </div>
+  <div class="top-note">a little book of big adventures</div>
 </header>
 
-<main id="library"></main>
+<section class="hero">
+  <div class="eyebrow">YOUR PERSONAL COLLECTION</div>
+  <h1>Мир начинается<br>с <span>одной книги.</span></h1>
+  <p>Открывай новые страны, изучай их историю и культуру, пробуй традиционные блюда и собирай воспоминания в своём дневнике.</p>
+  <div class="hero-sticker">✉ greetings from everywhere!</div>
+</section>
 
-<footer>Сделано с любовью к географии ·_flags: flagcdn.com_</footer>
+<section class="stats">
+  <div class="stat">
+    <div class="stat-number" id="readCount">0 / 19</div>
+    <div class="stat-label">прочитано книг</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number" id="countryCount">0</div>
+    <div class="stat-label">посещено стран</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number" id="percent">0%</div>
+    <div class="stat-label">путешествия завершено</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</section>
+
+<div class="section-heading">
+  <h2>Твоя книжная полка</h2>
+  <span class="handwriting">choose your next stop ✎</span>
+</div>
+
+<div class="continents" id="filters">
+  <button class="filter active" data-filter="Все">Все страны</button>
+  <button class="filter" data-filter="Европа">🇪🇺 Европа</button>
+  <button class="filter" data-filter="Азия">🌏 Азия</button>
+  <button class="filter" data-filter="Африка">🌍 Африка</button>
+  <button class="filter" data-filter="Америка">🌎 Америка</button>
+  <button class="filter" data-filter="Океания">🌊 Океания</button>
+</div>
+
+<div class="books" id="books"></div>
+<div class="empty-message" id="empty">В этой категории пока нет книг.</div>
+
+<section class="journal">
+  <div class="journal-head">
+    <div>
+      <div class="eyebrow">COLLECT YOUR MEMORIES</div>
+      <h2>Паспорт путешественника</h2>
+    </div>
+    <span class="handwriting">stamps & memories</span>
+  </div>
+  <div class="journal-stamps" id="stamps"></div>
+  <div style="margin-top:18px;text-align:right">
+    <button class="reset" id="reset">Начать путешествие заново</button>
+  </div>
+</section>
+
+<div class="footer-note">Made with love, books & a little wanderlust ♡</div>
+</div>
 
 <div class="overlay" id="overlay">
-  <div class="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
-    <button class="close" id="closeBtn" aria-label="Закрыть">×</button>
-    <h2 id="cardTitle"></h2>
-    <span class="tag" id="cardTag"></span>
-    <div class="card-body">
-      <div id="flagBox"></div>
-      <div class="info">
-        <p class="capital">🏛️ <b>Столица:</b> <span id="cardCapital"></span></p>
-        <div class="fact" id="cardFact"></div>
-      </div>
-    </div>
-    <div class="card-actions">
-      <button class="btn-dark" id="moreFactBtn">✨ Ещё факт</button>
-      <button class="btn-light" id="nextBookBtn">Следующая книга →</button>
-    </div>
+  <div class="modal">
+    <button class="close" id="close" aria-label="Закрыть">×</button>
+    <div id="modalContent"></div>
   </div>
 </div>
 
 <script>
-/* ======= ДАННЫЕ: добавляй страны сюда ======= */
-const COUNTRIES = [
-  { id:"fr", name:"Франция", capital:"Париж", continent:"Европа", code:"fr", flag:"🇫🇷", icon:"🗼", color:"#2f5fa8", h:215, facts:[
-    "Эйфелева башня летом становится выше на 10–15 см: металл нагревается и расширяется.",
-    "Лувр — один из самых посещаемых музеев мира. Если задерживаться у каждого экспоната на 30 секунд, на весь музей уйдёт несколько месяцев." ]},
-  { id:"it", name:"Италия", capital:"Рим", continent:"Европа", code:"it", flag:"🇮🇹", icon:"🍕", color:"#1f8a4c", h:230, facts:[
-    "Ватикан — самое маленькое государство в мире — находится прямо внутри города Рима.",
-    "Везувий — единственный действующий вулкан на континентальной части Европы." ]},
-  { id:"de", name:"Германия", capital:"Берлин", continent:"Европа", code:"de", flag:"🇩🇪", icon:"🏰", color:"#3a3a3a", h:200, facts:[
-    "В Германии насчитывают около 3000 сортов хлеба — больше, чем где-либо в мире.",
-    "Здесь больше 20 тысяч замков: некоторые стоят на скалах, другие посреди озёр." ]},
-  { id:"es", name:"Испания", capital:"Мадрид", continent:"Европа", code:"es", flag:"🇪🇸", icon:"💃", color:"#c0392b", h:222, facts:[
-    "Раз в год в Испании проходит «Ла Томатина» — битва, где люди бросают друг в друга помидоры.",
-    "Храм Саграда Фамилия в Барселоне строят уже больше 140 лет." ]},
-  { id:"gr", name:"Греция", capital:"Афины", continent:"Европа", code:"gr", flag:"🇬🇷", icon:"🏛️", color:"#2b7fb8", h:196, facts:[
-    "Именно в Греции придумали Олимпийские игры — первые прошли почти 2800 лет назад.",
-    "Слово «алфавит» произошло от названий первых двух греческих букв: альфа и бета." ]},
-
-  { id:"jp", name:"Япония", capital:"Токио", continent:"Азия", code:"jp", flag:"🇯🇵", icon:"🌸", color:"#b8365a", h:225, facts:[
-    "В Японии около 4 миллионов торговых автоматов — в них можно купить даже горячий суп.",
-    "Скоростные поезда синкансэн опаздывают в среднем меньше чем на минуту." ]},
-  { id:"cn", name:"Китай", capital:"Пекин", continent:"Азия", code:"cn", flag:"🇨🇳", icon:"🐉", color:"#c62828", h:235, facts:[
-    "Великая Китайская стена тянется больше чем на 20 000 километров.",
-    "В Китае изобрели бумагу, компас, порох и книгопечатание." ]},
-  { id:"in", name:"Индия", capital:"Нью-Дели", continent:"Азия", code:"in", flag:"🇮🇳", icon:"🐘", color:"#e07b1f", h:210, facts:[
-    "Индия — самая населённая страна мира: здесь живёт более 1,4 миллиарда человек.",
-    "Шахматы придумали в Индии, древняя игра называлась «чатуранга»." ]},
-  { id:"tr", name:"Турция", capital:"Анкара", continent:"Азия", code:"tr", flag:"🇹🇷", icon:"🕌", color:"#a5223c", h:200, facts:[
-    "Стамбул стоит на двух континентах: часть города в Европе, часть в Азии.",
-    "Тюльпаны попали в Европу из Турции, а вовсе не из Нидерландов." ]},
-
-  { id:"eg", name:"Египет", capital:"Каир", continent:"Африка", code:"eg", flag:"🇪🇬", icon:"🐫", color:"#c9a227", h:228, facts:[
-    "Пирамида Хеопса почти 4000 лет была самым высоким сооружением на Земле.",
-    "Древние египтяне писали картинками — иероглифами. Расшифровать их помог Розеттский камень." ]},
-  { id:"ke", name:"Кения", capital:"Найроби", continent:"Африка", code:"ke", flag:"🇰🇪", icon:"🦁", color:"#1e7a46", h:205, facts:[
-    "Прямо рядом с Найроби есть национальный парк, где львы гуляют на фоне городских небоскрёбов.",
-    "Каждый год через Кению и Танзанию проходит великое переселение: больше миллиона антилоп гну." ]},
-  { id:"ma", name:"Марокко", capital:"Рабат", continent:"Африка", code:"ma", flag:"🇲🇦", icon:"🧿", color:"#9c2b2b", h:218, facts:[
-    "В городе Шефшауэн почти все дома, стены и лестницы выкрашены в синий цвет.",
-    "Университет Аль-Карауин в Фесе основан в 859 году женщиной по имени Фатима аль-Фихри — он считается старейшим действующим университетом мира." ]},
-
-  { id:"br", name:"Бразилия", capital:"Бразилиа", continent:"Америка", code:"br", flag:"🇧🇷", icon:"🦜", color:"#128a4a", h:232, facts:[
-    "Амазонка — самая полноводная река мира, а в её лесах живёт около 10% всех известных видов животных.",
-    "Бразилия — единственная страна Южной Америки, где говорят на португальском языке." ]},
-  { id:"ca", name:"Канада", capital:"Оттава", continent:"Америка", code:"ca", flag:"🇨🇦", icon:"🍁", color:"#c33c3c", h:212, facts:[
-    "В Канаде больше озёр, чем во всех остальных странах мира вместе взятых.",
-    "Чтобы получить 1 литр кленового сиропа, нужно около 40 литров сока клёна." ]},
-  { id:"mx", name:"Мексика", capital:"Мехико", continent:"Америка", code:"mx", flag:"🇲🇽", icon:"🌮", color:"#1f7a5a", h:198, facts:[
-    "Шоколад родом из Мексики: ацтеки пили горький напиток из какао-бобов.",
-    "Мехико построен на месте древнего города Теночтитлан и постепенно опускается в мягкую почву." ]},
-  { id:"ar", name:"Аргентина", capital:"Буэнос-Айрес", continent:"Америка", code:"ar", flag:"🇦🇷", icon:"🎻", color:"#3d8fc4", h:220, facts:[
-    "Аргентина — родина танго.",
-    "Здесь нашли аргентинозавра: он весил около 70 тонн, как десять слонов." ]},
-
-  { id:"au", name:"Австралия", capital:"Канберра", continent:"Океания", code:"au", flag:"🇦🇺", icon:"🦘", color:"#1f4f9c", h:226, facts:[
-    "Большинство животных Австралии — кенгуру, коалы, вомбаты — не встречаются больше нигде на планете.",
-    "Большой Барьерный риф — самая большая система коралловых рифов в мире, её видно из космоса." ]},
-  { id:"nz", name:"Новая Зеландия", capital:"Веллингтон", continent:"Океания", code:"nz", flag:"🇳🇿", icon:"🥝", color:"#2b6b52", h:208, facts:[
-    "Овец здесь примерно в 5 раз больше, чем людей.",
-    "Маори называют страну Аотеароа — «страна длинного белого облака»." ]},
+const countries = [
+{
+name:"Франция",flag:"🇫🇷",capital:"Париж",continent:"Европа",icon:"🥐",
+language:"Французский",currency:"Евро (€)",area:"551 695 км²",nickname:"Страна искусства и романтики",
+places:[
+["🗼","Эйфелева башня","Знаменитый символ Парижа, построенный к Всемирной выставке 1889 года."],
+["🏰","Версальский дворец","Роскошная королевская резиденция с великолепными садами недалеко от Парижа."],
+["🎨","Лувр","Один из крупнейших музеев мира, где хранится «Мона Лиза»."]
+],
+culture:[
+["🎭","Искусство и мода","Франция известна своими художниками, дизайнерами, музеями и Неделями моды."],
+["🎆","День взятия Бастилии","14 июля французы отмечают национальный праздник парадами, музыкой и фейерверками."],
+["🥖","Культура хлеба","Багет занимает особое место в повседневной жизни и гастрономических традициях страны."]
+],
+food:[
+["🥐","Круассан","Слоёная выпечка, которую часто едят на завтрак."],
+["🧀","Сыр","Франция славится огромным разнообразием региональных сыров."],
+["🍲","Бёф бургиньон","Традиционное блюдо из говядины, тушённой с вином и овощами."]
+],
+facts:[
+"Французский язык является официальным языком в десятках стран мира.",
+"Парижский Лувр начинался как средневековая крепость.",
+"Во Франции находится множество замков, особенно в долине реки Луары.",
+"Эйфелева башня меняет высоту в зависимости от температуры из-за расширения металла.",
+"Франция имеет заморские территории в Карибском бассейне, Индийском и Тихом океанах."
+],
+note:"Франция — это не только Париж. Каждый регион имеет собственную кухню, архитектуру, диалекты и традиции."
+},
+{
+name:"Италия",flag:"🇮🇹",capital:"Рим",continent:"Европа",icon:"🍋",
+language:"Итальянский",currency:"Евро (€)",area:"301 340 км²",nickname:"Страна искусства и вкуса",
+places:[
+["🏛️","Колизей","Древнеримский амфитеатр, где проходили гладиаторские состязания."],
+["🚤","Венеция","Город каналов, мостов и исторических дворцов."],
+["⛪","Собор Санта-Мария-дель-Фьоре","Знаменитый собор во Флоренции с огромным куполом Брунеллески."]
+],
+culture:[
+["🎨","Эпоха Возрождения","Италия стала одним из главных центров европейского Возрождения."],
+["🎭","Опера","Италия сыграла важную роль в развитии оперного искусства."],
+["🎉","Карнавал в Венеции","Праздник знаменит своими масками, костюмами и историческими шествиями."]
+],
+food:[
+["🍕","Пицца","Особенно известна неаполитанская пицца с тонким центром и пышными краями."],
+["🍝","Паста","Существует множество форм пасты и региональных способов её приготовления."],
+["🍨","Джелато","Итальянский десерт, похожий на мороженое, с насыщенным вкусом."]
+],
+facts:[
+"В Италии находится более 50 объектов Всемирного наследия ЮНЕСКО.",
+"Рим называют Вечным городом.",
+"Внутри Рима расположено независимое государство Ватикан.",
+"Итальянский город Болонья считается домом одного из старейших университетов Европы.",
+"Пизанская башня наклонена из-за особенностей грунта, на котором её построили."
+],
+note:"Италия — страна, где история буквально окружает тебя: античные руины, средневековые города и произведения искусства соседствуют с современной жизнью."
+},
+{
+name:"Германия",flag:"🇩🇪",capital:"Берлин",continent:"Европа",icon:"🥨",
+language:"Немецкий",currency:"Евро (€)",area:"357 600 км²",nickname:"Страна замков и идей",
+places:[
+["🏰","Замок Нойшванштайн","Сказочный замок в Баварии, который вдохновлял художников и архитекторов."],
+["🏛️","Бранденбургские ворота","Один из главных символов Берлина и немецкого единства."],
+["🌲","Шварцвальд","Живописный регион с густыми лесами, деревнями и традиционными домами."]
+],
+culture:[
+["🎄","Рождественские ярмарки","Немецкие Weihnachtsmärkte известны украшениями, угощениями и праздничной атмосферой."],
+["🎼","Классическая музыка","С Германией связаны имена Баха, Бетховена и Брамса."],
+["🍺","Октоберфест","Большой народный праздник в Мюнхене с музыкой, традиционной одеждой и угощениями."]
+],
+food:[
+["🥨","Брецель","Хлебная выпечка характерной узловатой формы."],
+["🍰","Шварцвальдский торт","Шоколадный торт с вишней и сливками."],
+["🥔","Картофельные блюда","Картофель часто используется в традиционной немецкой кухне."]
+],
+facts:[
+"Германия состоит из 16 федеральных земель.",
+"Первый печатный станок Иоганна Гутенберга сыграл важную роль в истории книгопечатания.",
+"В Германии находится множество средневековых замков и крепостей.",
+"Берлинская стена стала символом разделения города во время холодной войны.",
+"Германия известна своими научными и инженерными достижениями."
+],
+note:"Германия сочетает современные города, средневековую архитектуру, лесные маршруты и сильные научные традиции."
+},
+{
+name:"Испания",flag:"🇪🇸",capital:"Мадрид",continent:"Европа",icon:"💃",
+language:"Испанский",currency:"Евро (€)",area:"505 990 км²",nickname:"Страна солнца и праздников",
+places:[
+["⛪","Саграда Фамилия","Знаменитый храм в Барселоне, созданный по проекту Антонио Гауди."],
+["🏰","Альгамбра","Исторический дворцовый комплекс в Гранаде с изысканной архитектурой."],
+["🎨","Музей Прадо","Один из важнейших художественных музеев Европы."]
+],
+culture:[
+["💃","Фламенко","Музыкально-танцевальное искусство, особенно связанное с Андалусией."],
+["🎉","Ла Томатина","Праздник в городе Буньоль, известный массовой игрой с помидорами."],
+["🐂","Региональные традиции","Разные регионы Испании сохраняют собственные языки, праздники и обычаи."]
+],
+food:[
+["🥘","Паэлья","Блюдо из риса, родом из региона Валенсия."],
+["🍅","Гаспачо","Холодный овощной суп, популярный в жаркую погоду."],
+["🥔","Тортилья эспаньола","Испанский омлет с картофелем и яйцами."]
+],
+facts:[
+"Испанский язык входит в число самых распространённых языков мира.",
+"Испания занимает большую часть Пиренейского полуострова.",
+"В стране есть территории на африканском побережье.",
+"Саграда Фамилия строится с XIX века.",
+"Испания известна разнообразием ландшафтов: от пляжей до гор и полупустынь."
+],
+note:"Испания очень разнообразна: путешествие по Андалусии, Каталонии и Стране Басков может ощущаться как поездка в совершенно разные культурные миры."
+},
+{
+name:"Греция",flag:"🇬🇷",capital:"Афины",continent:"Европа",icon:"🏛️",
+language:"Греческий",currency:"Евро (€)",area:"131 957 км²",nickname:"Колыбель древней цивилизации",
+places:[
+["🏛️","Акрополь","Древний комплекс в Афинах, возвышающийся над городом."],
+["🌅","Санторини","Остров с белыми домами, синими куполами и красивыми видами на море."],
+["⛰️","Метеоры","Монастыри, построенные на высоких скальных столбах."]
+],
+culture:[
+["🏺","Античный театр","Древние греки внесли огромный вклад в развитие театра и драматургии."],
+["🎭","Мифология","Мифы о Зевсе, Афине и других богах стали частью мирового культурного наследия."],
+["🐣","Пасхальные традиции","Пасха — важный праздник, сопровождающийся семейными встречами и особыми обычаями."]
+],
+food:[
+["🥗","Греческий салат","Сочетание овощей, оливок и сыра фета."],
+["🥙","Сувлаки","Небольшие кусочки мяса, приготовленные на гриле."],
+["🍯","Пахлава","Слоёный десерт с орехами и сиропом."]
+],
+facts:[
+"Древние Олимпийские игры проводились в Олимпии.",
+"Афинская демократия стала одним из исторических источников современных демократических идей.",
+"Греция состоит из тысяч островов и островков.",
+"Греческий алфавит оказал влияние на многие современные системы письма.",
+"В греческой мифологии есть истории, объясняющие происхождение созвездий и природных явлений."
+],
+note:"Греция — место встречи мифологии, археологии, моря и островной жизни. Здесь особенно интересно изучать, как древность связана с современностью."
+},
+{
+name:"Великобритания",flag:"🇬🇧",capital:"Лондон",continent:"Европа",icon:"☕",
+language:"Английский",currency:"Фунт стерлингов (£)",area:"243 610 км²",nickname:"Остров литературных историй",
+places:[
+["🏰","Тауэр","Историческая крепость в Лондоне, которая была дворцом, тюрьмой и хранилищем королевских драгоценностей."],
+["🎡","Лондонский глаз","Большое колесо обозрения с панорамным видом на столицу."],
+["🪨","Стоунхендж","Доисторический каменный памятник, происхождение которого до сих пор вызывает интерес исследователей."]
+],
+culture:[
+["📚","Литература","С Великобританией связаны Шекспир, Джейн Остин, Чарльз Диккенс и Дж. К. Роулинг."],
+["☕","Чаепитие","Чай стал важной частью британской повседневной культуры."],
+["👑","Королевские церемонии","Монархия и связанные с ней традиции остаются заметной частью общественной жизни."]
+],
+food:[
+["🐟","Fish and chips","Жареная рыба с картофелем фри — известное британское блюдо."],
+["🥧","Shepherd's pie","Запеканка с мясной начинкой и картофельным пюре."],
+["🍰","Сконы","Небольшая выпечка, которую часто подают к чаю."]
+],
+facts:[
+"Лондонское метро открылось в 1863 году и стало первой подземной железной дорогой в мире.",
+"Шекспир родился в городе Стратфорд-апон-Эйвон.",
+"В Великобритании четыре исторические части: Англия, Шотландия, Уэльс и Северная Ирландия.",
+"Оксфордский университет существует уже много веков.",
+"Шотландия известна своими замками, озёрами и традиционной волынкой."
+],
+note:"Великобритания — прекрасное направление для любителей литературы, музеев, старинных университетов и исторических городов."
+},
+{
+name:"Япония",flag:"🇯🇵",capital:"Токио",continent:"Азия",icon:"🌸",
+language:"Японский",currency:"Японская иена (¥)",area:"377 975 км²",nickname:"Страна восходящего солнца",
+places:[
+["🗻","Гора Фудзи","Самая высокая гора Японии и один из главных символов страны."],
+["⛩️","Фусими Инари","Знаменитый храмовый комплекс в Киото с тысячами красных ворот тории."],
+["🏯","Замок Химэдзи","Один из наиболее хорошо сохранившихся исторических японских замков."]
+],
+culture:[
+["🌸","Ханами","Традиция любования цветущей сакурой весной."],
+["🍵","Чайная церемония","Ритуал приготовления и подачи матча, основанный на внимательности и уважении."],
+["🎎","Мацури","Традиционные фестивали, которые проходят в разных городах и посвящены местным святыням и сезонам."]
+],
+food:[
+["🍣","Суши","Блюдо на основе риса с уксусной заправкой и различными добавками."],
+["🍜","Рамен","Суп с лапшой, бульоном и разнообразными ингредиентами."],
+["🍡","Моти","Нежные рисовые сладости, которые бывают с разными начинками."]
+],
+facts:[
+"В Японии есть скоростные поезда синкансэн.",
+"Японская письменность использует три системы: кандзи, хирагану и катакану.",
+"В стране существует множество горячих источников — онсэнов.",
+"Сакура стала одним из самых узнаваемых символов японской культуры.",
+"Япония расположена на архипелаге, состоящем из тысяч островов."
+],
+note:"Япония удивительным образом соединяет древние храмы, сезонные традиции, современный дизайн и передовые технологии."
+},
+{
+name:"Китай",flag:"🇨🇳",capital:"Пекин",continent:"Азия",icon:"🐉",
+language:"Китайский (путунхуа)",currency:"Юань (¥)",area:"9 596 961 км²",nickname:"Страна великих изобретений",
+places:[
+["🐉","Великая Китайская стена","Масштабная система укреплений, создававшаяся и расширявшаяся на протяжении столетий."],
+["🏯","Запретный город","Императорский дворцовый комплекс в Пекине."],
+["🗿","Терракотовая армия","Тысячи глиняных воинов, созданных для охраны гробницы первого императора Цинь."]
+],
+culture:[
+["🧧","Китайский Новый год","Главный традиционный праздник с семейными встречами, фонарями и красными украшениями."],
+["🐉","Танец дракона","Традиционное праздничное представление, символизирующее удачу и благополучие."],
+["🖌️","Каллиграфия","Искусство красивого письма занимает важное место в китайской культуре."]
+],
+food:[
+["🥟","Цзяоцзы","Пельмени с различными начинками, особенно популярные во время Нового года."],
+["🍜","Лапша","Существует множество региональных видов лапши и способов приготовления."],
+["🥮","Лунный пряник","Традиционная выпечка праздника середины осени."]
+],
+facts:[
+"Бумага, компас, порох и книгопечатание традиционно называются четырьмя великими изобретениями Китая.",
+"Китай — одна из самых больших стран мира по площади.",
+"Китайский календарь связан с традиционным циклом из двенадцати животных.",
+"Панды обитают в горных лесах центрального Китая.",
+"В Китае находятся одни из древнейших непрерывных культурных традиций мира."
+],
+note:"Китай — огромная страна с очень разными регионами, языковыми особенностями, кухней и историческими памятниками."
+},
+{
+name:"Индия",flag:"🇮🇳",capital:"Нью-Дели",continent:"Азия",icon:"🪷",
+language:"Хинди и английский на уровне Союза; много региональных языков",currency:"Индийская рупия (₹)",area:"3 287 263 км²",nickname:"Страна красок и древних знаний",
+places:[
+["🕌","Тадж-Махал","Беломраморный мавзолей в Агре, построенный в XVII веке."],
+["🏰","Дворец ветров","Знаменитое здание в Джайпуре с необычным фасадом и множеством окон."],
+["🌊","Варанаси","Один из древнейших городов Индии, расположенный на берегу Ганга."]
+],
+culture:[
+["🪔","Дивали","Праздник огней, который отмечают украшением домов, лампадами и семейными встречами."],
+["🎨","Холи","Праздник весны, известный яркими цветными порошками."],
+["🧘","Йога","Практика, имеющая глубокие исторические корни в Индии."]
+],
+food:[
+["🍛","Карри","Общее название множества блюд с пряными соусами и специями."],
+["🫓","Наан","Мягкая лепёшка, которую выпекают в специальной печи."],
+["🥣","Дал","Блюдо из чечевицы или других бобовых."]
+],
+facts:[
+"Индия — родина шахмат в их ранней форме.",
+"В Индии находится один из крупнейших в мире киноцентров — Болливуд.",
+"Тадж-Махал считается одним из новых семи чудес света.",
+"Индийская кухня сильно различается от региона к региону.",
+"В Индии существует множество языков и письменных систем."
+],
+note:"Индия поражает разнообразием: здесь соседствуют высокие горы, пустыни, тропические побережья и древние города."
+},
+{
+name:"Турция",flag:"🇹🇷",capital:"Анкара",continent:"Азия",icon:"🧿",
+language:"Турецкий",currency:"Турецкая лира (₺)",area:"783 562 км²",nickname:"Мост между Европой и Азией",
+places:[
+["🕌","Айя-София","Знаменитое историческое сооружение Стамбула, которое в разные эпохи было храмом и мечетью."],
+["🎈","Каппадокия","Регион с необычными скальными ландшафтами и полётами на воздушных шарах."],
+["🏛️","Эфес","Античный город с хорошо сохранившимися улицами и библиотекой Цельса."]
+],
+culture:[
+["🫖","Турецкий чай","Чай часто подают в маленьких стеклянных стаканах в форме тюльпана."],
+["🧿","Назар","Синий амулет, который традиционно связывают с защитой от сглаза."],
+["💃","Народные танцы","В разных регионах Турции существуют собственные музыкальные и танцевальные традиции."]
+],
+food:[
+["🥙","Дёнер-кебаб","Блюдо из мяса, приготовленного на вертикальном вертеле."],
+["🍬","Лукум","Мягкая сладость с сахаром, крахмалом и различными ароматами."],
+["🥐","Симит","Круглая хлебная выпечка с кунжутом."]
+],
+facts:[
+"Стамбул расположен сразу в Европе и Азии.",
+"Тюльпан имеет важное место в истории турецкого декоративного искусства.",
+"В Турции находится древний археологический комплекс Гёбекли-Тепе.",
+"Анкара стала столицей Турции в 1923 году.",
+"Турция омывается четырьмя морями."
+],
+note:"Турция — страна, где пересекаются европейские и азиатские культурные влияния, а античные памятники соседствуют с современными городами."
+},
+{
+name:"Египет",flag:"🇪🇬",capital:"Каир",continent:"Африка",icon:"🐪",
+language:"Арабский",currency:"Египетский фунт (E£)",area:"1 001 450 км²",nickname:"Земля фараонов",
+places:[
+["🔺","Пирамиды Гизы","Знаменитый комплекс древнеегипетских пирамид рядом с Каиром."],
+["🗿","Большой Сфинкс","Монументальная скульптура с телом льва и головой человека."],
+["🏛️","Луксор","Город с храмами и памятниками древнеегипетской цивилизации."]
+],
+culture:[
+["📜","Иероглифы","Древние египтяне использовали сложную систему письменности с изображениями и знаками."],
+["🎉","Шам-эль-Нессим","Весенний праздник с древними корнями, который отмечают в Египте."],
+["🧵","Ремёсла","Египет известен традициями изготовления текстиля, керамики и украшений."]
+],
+food:[
+["🥙","Кошари","Популярное блюдо из риса, макарон, чечевицы и томатного соуса."],
+["🫘","Фуль медамес","Традиционное блюдо из тушёных бобов."],
+["🍞","Айш балади","Традиционный египетский хлеб."]
+],
+facts:[
+"Великие пирамиды Гизы были построены более 4 500 лет назад.",
+"Нил сыграл ключевую роль в развитии древнеегипетской цивилизации.",
+"Розеттский камень помог учёным расшифровать египетские иероглифы.",
+"Древние египтяне использовали календарь, основанный на солнечном цикле.",
+"Египет расположен одновременно в Африке и Азии благодаря Синайскому полуострову."
+],
+note:"История Египта насчитывает тысячи лет. Путешествие по стране — возможность увидеть памятники одной из древнейших цивилизаций мира."
+},
+{
+name:"Кения",flag:"🇰🇪",capital:"Найроби",continent:"Африка",icon:"🦒",
+language:"Суахили и английский",currency:"Кенийский шиллинг",area:"580 367 км²",nickname:"Страна большой саванны",
+places:[
+["🦁","Масаи-Мара","Национальный заповедник, известный богатой фауной и сезонной миграцией животных."],
+["🦒","Национальный парк Найроби","Природная территория рядом со столицей, где можно увидеть диких животных."],
+["⛰️","Гора Кения","Вторая по высоте гора Африки."]
+],
+culture:[
+["🧣","Культура масаи","Народ масаи известен традиционной одеждой, украшениями и пастушеским образом жизни."],
+["🏃","Бег","Кения знаменита выдающимися бегунами на длинные дистанции."],
+["🎶","Музыка и танцы","Музыкальные традиции разных народов Кении отличаются ритмами и инструментами."]
+],
+food:[
+["🍲","Ирио","Пюре из картофеля, кукурузы и зелёного горошка."],
+["🫓","Угали","Плотная каша из кукурузной муки, распространённая во многих регионах Восточной Африки."],
+["🥩","Ньяма чома","Мясо, приготовленное на гриле."]
+],
+facts:[
+"Кения расположена на экваторе.",
+"В стране находится часть Великой рифтовой долины.",
+"В Кении живут слоны, львы, жирафы, носороги и многие другие виды животных.",
+"Суахили используется как язык общения во многих странах Восточной Африки.",
+"Кенийские спортсмены известны достижениями в марафоне и беге на длинные дистанции."
+],
+note:"Кения — удивительное направление для знакомства с природой Африки, национальными парками и разнообразием местных культур."
+},
+{
+name:"Марокко",flag:"🇲🇦",capital:"Рабат",continent:"Африка",icon:"🫖",
+language:"Арабский и амазигские языки",currency:"Марокканский дирхам",area:"446 550 км²",nickname:"Страна рынков и пустынь",
+places:[
+["🕌","Марракеш","Город с историческими дворцами, садами и знаменитой площадью Джемаа-эль-Фна."],
+["🔵","Шефшауэн","Горный город, известный своими голубыми стенами и узкими улочками."],
+["🏜️","Сахара","В юго-восточной части страны можно увидеть впечатляющие песчаные дюны."]
+],
+culture:[
+["🫖","Мятный чай","Чай с мятой — важная часть гостеприимства и повседневной жизни."],
+["🧿","Ремёсла","Марокко известно керамикой, коврами, кожаными изделиями и декоративной мозаикой."],
+["🎶","Музыка гнауа","Музыкальная традиция с африканскими, арабскими и берберскими влияниями."]
+],
+food:[
+["🍲","Тажин","Блюдо, которое медленно готовят в специальной глиняной посуде."],
+["🥣","Кускус","Блюдо из мелких крупинок манной крупы с овощами и другими добавками."],
+["🥞","Мсеммен","Слоёная лепёшка, которую часто подают с мёдом."]
+],
+facts:[
+"Марокко имеет побережья Атлантического океана и Средиземного моря.",
+"В стране находятся части Атласских гор.",
+"Марракеш называют Красным городом из-за цвета многих зданий.",
+"В Марокко сохранились исторические медины — старые городские кварталы.",
+"В стране официально используются арабский и амазигские языки."
+],
+note:"Марокко сочетает Атласские горы, Атлантическое побережье, исторические города и пустынные пейзажи."
+},
+{
+name:"Бразилия",flag:"🇧🇷",capital:"Бразилиа",continent:"Америка",icon:"🌴",
+language:"Португальский",currency:"Бразильский реал (R$)",area:"8 515 767 км²",nickname:"Страна ритма и природы",
+places:[
+["🌿","Амазонка","Одна из крупнейших речных систем мира, окружённая тропическими лесами."],
+["🎭","Рио-де-Жанейро","Город с известными пляжами, карнавалом и статуей Христа-Искупителя."],
+["💦","Водопады Игуасу","Впечатляющая система водопадов на границе Бразилии и Аргентины."]
+],
+culture:[
+["🎉","Карнавал","Один из самых известных праздников Бразилии с музыкой, танцами и костюмами."],
+["💃","Самба","Музыкальный и танцевальный стиль, ставший важной частью бразильской культуры."],
+["⚽","Футбол","Футбол занимает особое место в национальной культуре и общественной жизни."]
+],
+food:[
+["🫘","Фейжоада","Сытное блюдо из чёрной фасоли и мяса."],
+["🍞","Пао-де-кейжо","Небольшие сырные булочки из тапиоковой муки."],
+["🍹","Асаи","Ягоды пальмы асаи часто используют для приготовления густых десертов."]
+],
+facts:[
+"Бразилия — крупнейшая страна Южной Америки.",
+"Амазонский тропический лес играет важную роль в глобальных экосистемах.",
+"Бразилия — единственная страна Южной Америки, где португальский является основным официальным языком.",
+"Столица Бразилиа была спроектирована и построена в XX веке.",
+"Бразильская музыка включает множество региональных жанров."
+],
+note:"Бразилия — это не только карнавал и пляжи. Страна обладает огромным природным и культурным разнообразием."
+},
+{
+name:"США",flag:"🇺🇸",capital:"Вашингтон",continent:"Америка",icon:"🗽",
+language:"Английский широко используется; единого официального языка на федеральном уровне нет",currency:"Доллар США ($)",area:"9 833 520 км²",nickname:"Страна больших возможностей",
+places:[
+["🗽","Статуя Свободы","Памятник в Нью-Йорке, ставший символом свободы и надежды."],
+["🏞️","Гранд-Каньон","Огромное ущелье, созданное рекой Колорадо."],
+["🌉","Золотые ворота","Знаменитый мост в Сан-Франциско."]
+],
+culture:[
+["🎬","Голливуд","Крупный центр киноиндустрии, расположенный в Лос-Анджелесе."],
+["🎷","Джаз","Музыкальный жанр, сформировавшийся в США и оказавший влияние на мировую музыку."],
+["🦃","День благодарения","Семейный праздник, который отмечают в ноябре."]
+],
+food:[
+["🍔","Гамбургер","Одно из самых узнаваемых блюд американской кухни."],
+["🥧","Яблочный пирог","Популярный десерт, часто ассоциируемый с американской культурой."],
+["🥞","Панкейки","Пышные блинчики, которые часто подают на завтрак."]
+],
+facts:[
+"США состоят из 50 штатов.",
+"Йеллоустон, основанный в 1872 году, считается первым национальным парком мира.",
+"Библиотека Конгресса США — одна из крупнейших библиотек мира.",
+"Джаз, блюз и хип-хоп оказали огромное влияние на мировую музыку.",
+"В США находится множество природных зон — от пустынь до арктических территорий Аляски."
+],
+note:"США настолько разнообразны по климату, природе и культуре, что поездка между штатами может стать путешествием через совершенно разные миры."
+},
+{
+name:"Канада",flag:"🇨🇦",capital:"Оттава",continent:"Америка",icon:"🍁",
+language:"Английский и французский",currency:"Канадский доллар (C$)",area:"9 984 670 км²",nickname:"Страна озёр и лесов",
+places:[
+["🏞️","Национальный парк Банф","Горный парк в Скалистых горах с озёрами и ледниками."],
+["💦","Ниагарский водопад","Знаменитая группа водопадов на границе Канады и США."],
+["🏙️","Квебек","Исторический город с французским культурным наследием."]
+],
+culture:[
+["🍁","Кленовый лист","Лист клёна изображён на канадском флаге и стал символом страны."],
+["🎭","Квебекский карнавал","Зимний фестиваль с парадами, скульптурами из снега и праздничными событиями."],
+["🏒","Хоккей","Хоккей на льду — один из самых популярных видов спорта в Канаде."]
+],
+food:[
+["🍟","Путин","Блюдо из картофеля фри с сырными зёрнами и горячим соусом."],
+["🥞","Кленовый сироп","Известный продукт, который получают из сока клёна."],
+["🥧","Масляные тарталетки","Традиционная канадская выпечка с мягкой сладкой начинкой."]
+],
+facts:[
+"Канада — вторая по площади страна мира.",
+"В Канаде находится огромное количество озёр.",
+"В стране два официальных федеральных языка — английский и французский.",
+"Канада имеет побережья трёх океанов: Атлантического, Тихого и Северного Ледовитого.",
+"В Канаде живут белые медведи, лоси, бобры и множество других животных."
+],
+note:"Канада известна масштабными природными ландшафтами, многоязычными городами и сильными региональными культурными традициями."
+},
+{
+name:"Мексика",flag:"🇲🇽",capital:"Мехико",continent:"Америка",icon:"🌮",
+language:"Испанский и множество языков коренных народов",currency:"Мексиканское песо ($)",area:"1 964 375 км²",nickname:"Страна древних цивилизаций",
+places:[
+["🌞","Чичен-Ица","Археологический комплекс цивилизации майя на полуострове Юкатан."],
+["🏙️","Мехико","Огромная столица с музеями, историческими районами и древними памятниками."],
+["🌊","Сеноты Юкатана","Природные карстовые водоёмы с прозрачной водой."]
+],
+culture:[
+["💀","День мёртвых","Праздник памяти умерших с алтарями, цветами и семейными традициями."],
+["🎺","Марьячи","Музыкальные ансамбли, исполняющие традиционные мексиканские песни."],
+["🧵","Ремёсла","Традиции ткачества, керамики и вышивки отличаются в разных регионах."]
+],
+food:[
+["🌮","Тако","Тортилья с различными начинками."],
+["🫔","Тамале","Блюдо из кукурузного теста с начинкой, приготовленное в листьях."],
+["🍫","Шоколад","Какао использовали древние цивилизации Мезоамерики."]
+],
+facts:[
+"На территории Мексики существовали цивилизации майя и ацтеков.",
+"Мексика является родиной какао в истории его раннего культурного использования.",
+"Мексиканская кухня включена в список нематериального культурного наследия ЮНЕСКО.",
+"В Мексике находится множество вулканов.",
+"Мехико был построен на месте древнего города Теночтитлана."
+],
+note:"Мексика — страна, где древние цивилизации, яркие праздники и региональная кухня образуют удивительно богатую культурную мозаику."
+},
+{
+name:"Австралия",flag:"🇦🇺",capital:"Канберра",continent:"Океания",icon:"🦘",
+language:"Английский широко используется",currency:"Австралийский доллар (A$)",area:"7 692 024 км²",nickname:"Страна необычных животных",
+places:[
+["🐠","Большой Барьерный риф","Крупнейшая система коралловых рифов в мире."],
+["🪨","Улуру","Огромная скала в центре Австралии, имеющая особое значение для коренных народов."],
+["🏙️","Сиднейская опера","Знаменитое здание с необычной архитектурой на берегу гавани."]
+],
+culture:[
+["🎨","Искусство аборигенов","Коренные народы Австралии имеют древние художественные и повествовательные традиции."],
+["🏏","Крикет","Популярный вид спорта, который занимает важное место в австралийской культуре."],
+["🌊","Пляжная жизнь","Побережье и занятия водными видами спорта — важная часть образа жизни многих жителей."]
+],
+food:[
+["🥧","Meat pie","Небольшой пирог с мясной начинкой."],
+["🍞","Vegemite","Густая солёная паста из дрожжевого экстракта, которую намазывают на хлеб."],
+["🍰","Ламингтон","Бисквитные кубики в шоколаде и кокосовой стружке."]
+],
+facts:[
+"Австралия — одновременно страна и континент.",
+"Кенгуру и коалы являются одними из самых известных австралийских животных.",
+"Большой Барьерный риф виден из космоса при благоприятных условиях наблюдения.",
+"Австралийское лето приходится на декабрь, январь и февраль.",
+"В Австралии находится множество эндемичных видов растений и животных."
+],
+note:"Австралия удивляет контрастами: современные города, красные пустыни, тропические леса и уникальные животные."
+},
+{
+name:"Новая Зеландия",flag:"🇳🇿",capital:"Веллингтон",continent:"Океания",icon:"🥝",
+language:"Английский, маори и новозеландский жестовый язык",currency:"Новозеландский доллар (NZ$)",area:"268 021 км²",nickname:"Страна длинного белого облака",
+places:[
+["⛰️","Милфорд-Саунд","Живописный фьорд на Южном острове с высокими скалами и водопадами."],
+["🌋","Национальный парк Тонгариро","Вулканический ландшафт с озёрами, горами и пешеходными маршрутами."],
+["🏡","Хоббитон","Декорации деревни хоббитов, созданные для съёмок фильмов."]
+],
+culture:[
+["🌿","Культура маори","Наследие коренного народа маори играет важную роль в жизни страны."],
+["🎤","Хака","Традиционное маорийское групповое исполнение с движениями и ритмичными возгласами."],
+["🌺","Язык маори","Маори — один из официальных языков Новой Зеландии."]
+],
+food:[
+["🥝","Киви","Фрукт стал одним из символов страны, хотя его историческая родина — Китай."],
+["🍖","Ханги","Традиционный способ приготовления пищи в земляной печи."],
+["🍰","Павлова","Десерт из безе со сливками и фруктами, особенно известный в Австралии и Новой Зеландии."]
+],
+facts:[
+"Новая Зеландия стала одной из первых стран мира, предоставивших женщинам право голоса в 1893 году.",
+"Страна состоит из двух главных островов и множества небольших островов.",
+"Маорийское название Новой Зеландии — Аотеароа.",
+"Здесь снимали многие сцены трилогии «Властелин колец».",
+"В Новой Зеландии обитает птица киви, которая не умеет летать."
+],
+note:"Новая Зеландия — страна впечатляющих пейзажей и богатого наследия маори. Здесь особенно интересно сочетание природы и культуры."
+}
 ];
 
-const CONTINENTS = ["Европа", "Азия", "Африка", "Америка", "Океания"];
-const DECOR = { "Европа":"🌍", "Азия":"🕯️", "Африка":"🪴", "Америка":"🧭", "Океания":"🐚" };
-const STORE_KEY = "bookshelf-read-v1";
+const STORAGE_KEY="travel-journal-progress-v3";
+let read=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+let currentIndex=0;
+let activeFilter="Все";
+let activeTab="passport";
 
-let read = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || "[]"));
-let current = null, factIndex = 0, lastFocused = null;
+const tabNames=[
+  ["passport","🪪 Паспорт"],
+  ["places","📍 Места"],
+  ["culture","🎎 Культура"],
+  ["food","🍽️ Кухня"],
+  ["facts","✨ Факты"]
+];
 
-const $ = (id) => document.getElementById(id);
+function save(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(read));
+}
 
-/* --- строим полки --- */
-function renderLibrary() {
-  $("library").innerHTML = "";
-  CONTINENTS.forEach(cont => {
-    const list = COUNTRIES.filter(c => c.continent === cont);
-    if (!list.length) return;
-    const shelf = document.createElement("section");
-    shelf.className = "shelf";
-    shelf.innerHTML = `<span class="plaque">${cont}</span>`;
-    const books = document.createElement("div");
-    books.className = "books";
-    list.forEach(c => {
-      const b = document.createElement("button");
-      b.className = "book" + (read.has(c.id) ? " read" : "");
-      b.style.setProperty("--c", c.color);
-      b.style.height = c.h + "px";
-      b.dataset.id = c.id;
-      b.title = c.name;
-      b.innerHTML = `<span class="icon">${c.icon}</span><span>${c.name}</span>`;
-      b.onclick = () => openBook(c.id, b);
-      books.appendChild(b);
-    });
-    const decor = document.createElement("div");
-    decor.className = "decor";
-    decor.textContent = DECOR[cont] || "📖";
-    books.appendChild(decor);
-    shelf.appendChild(books);
-    shelf.insertAdjacentHTML("beforeend", '<div class="board"></div>');
-    $("library").appendChild(shelf);
+function renderBooks(){
+  const container=document.getElementById("books");
+  container.innerHTML="";
+  const visible=countries.map((c,i)=>({...c,index:i}))
+    .filter(c=>activeFilter==="Все"||c.continent===activeFilter);
+
+  visible.forEach(c=>{
+    const button=document.createElement("button");
+    button.className="book"+(read.includes(c.index)?" read":"");
+    button.innerHTML=`
+      <div class="book-top">
+        <span class="book-flag">${c.flag}</span>
+        <span class="book-stamp">${read.includes(c.index)?"VISITED ✓":"TRAVEL EDITION"}</span>
+      </div>
+      <div class="book-illustration">${c.icon}</div>
+      <div class="book-name">${c.name}</div>
+      <div class="book-continent">${c.continent.toUpperCase()}</div>
+      <div class="read-mark">${read.includes(c.index)?"✦":"＋"}</div>`;
+    button.addEventListener("click",()=>openBook(c.index));
+    container.appendChild(button);
   });
-  updateProgress();
+
+  document.getElementById("empty").style.display=visible.length?"none":"block";
+  updateStats();
+  renderStamps();
 }
 
-function updateProgress() {
-  const total = COUNTRIES.length, done = read.size;
-  $("barFill").style.width = (done / total * 100) + "%";
-  $("progressText").textContent = done === total
-    ? `🎉 Все книги прочитаны! ${done} из ${total}`
-    : `Прочитано ${done} из ${total}`;
+function updateStats(){
+  const count=read.length;
+  const percent=Math.round(count/countries.length*100);
+  document.getElementById("readCount").textContent=`${count} / ${countries.length}`;
+  document.getElementById("countryCount").textContent=count;
+  document.getElementById("percent").textContent=percent+"%";
+  document.getElementById("progressFill").style.width=percent+"%";
 }
 
-/* --- карточка страны --- */
-function openBook(id, btn) {
-  const c = COUNTRIES.find(x => x.id === id);
-  current = c; factIndex = 0; lastFocused = btn || null;
-
-  document.querySelector(".card").style.setProperty("--c", c.color);
-  $("cardTitle").textContent = c.icon + " " + c.name;
-  $("cardTag").textContent = c.continent;
-  $("cardCapital").textContent = c.capital;
-  showFact();
-
-  // флаг-картинка, а если интернета нет — эмодзи
-  const box = $("flagBox");
-  box.innerHTML = "";
-  const img = document.createElement("img");
-  img.className = "flag";
-  img.alt = "Флаг: " + c.name;
-  img.src = `https://flagcdn.com/w320/${c.code}.png`;
-  img.onerror = () => { box.innerHTML = `<div class="flag-emoji">${c.flag}</div>`; };
-  box.appendChild(img);
-
-  $("overlay").classList.add("open");
-  document.body.style.overflow = "hidden";
-  $("closeBtn").focus();
-
-  read.add(c.id);
-  localStorage.setItem(STORE_KEY, JSON.stringify([...read]));
-  const book = document.querySelector(`.book[data-id="${c.id}"]`);
-  if (book) book.classList.add("read");
-  updateProgress();
+function renderStamps(){
+  const container=document.getElementById("stamps");
+  container.innerHTML="";
+  countries.forEach((c,i)=>{
+    const stamp=document.createElement("div");
+    stamp.className="stamp"+(read.includes(i)?" earned":"");
+    stamp.title=c.name;
+    stamp.textContent=read.includes(i)?c.flag:"·";
+    container.appendChild(stamp);
+  });
 }
 
-function showFact() {
-  $("cardFact").textContent = current.facts[factIndex];
-  $("moreFactBtn").style.display = current.facts.length > 1 ? "" : "none";
+function openBook(index){
+  currentIndex=index;
+  activeTab="passport";
+  showModal();
 }
 
-function closeCard() {
-  $("overlay").classList.remove("open");
-  document.body.style.overflow = "";
-  if (lastFocused) lastFocused.focus();
+function makeList(items,type){
+  const iconClass=type+"-icon";
+  return items.map(item=>`
+    <div class="${type}-card">
+      <div class="${iconClass}">${item[0]}</div>
+      <div><strong>${item[1]}</strong><p>${item[2]}</p></div>
+    </div>`).join("");
 }
 
-$("moreFactBtn").onclick = () => {
-  factIndex = (factIndex + 1) % current.facts.length;
-  showFact();
+function panelContent(c){
+  if(activeTab==="passport"){
+    return `
+      <div class="tab-panel">
+        <div class="section-label">A little introduction to this country ✎</div>
+        <div class="note-paper" style="margin-bottom:14px">${c.nickname}. Познакомься с этой страной поближе — начни с её географии, языка и истории.</div>
+        <div class="info-grid">
+          <div class="info-card"><small>🏙️ Столица</small><strong>${c.capital}</strong></div>
+          <div class="info-card"><small>🗣️ Язык</small><strong>${c.language}</strong></div>
+          <div class="info-card"><small>💰 Валюта</small><strong>${c.currency}</strong></div>
+          <div class="info-card"><small>🌍 Континент</small><strong>${c.continent}</strong></div>
+          <div class="info-card"><small>📐 Площадь</small><strong>${c.area}</strong></div>
+          <div class="info-card"><small>🚩 Государство</small><strong>${c.name}</strong></div>
+        </div>
+      </div>`;
+  }
+
+  if(activeTab==="places"){
+    return `<div class="tab-panel"><div class="section-label">Places worth discovering ✎</div>${makeList(c.places,"place")}</div>`;
+  }
+
+  if(activeTab==="culture"){
+    return `<div class="tab-panel"><div class="section-label">Traditions & everyday life ✎</div>${makeList(c.culture,"culture")}</div>`;
+  }
+
+  if(activeTab==="food"){
+    return `<div class="tab-panel"><div class="section-label">A taste of ${c.name} ✎</div>${makeList(c.food,"food")}</div>`;
+  }
+
+  return `<div class="tab-panel">
+    <div class="section-label">Little discoveries ✨</div>
+    ${c.facts.map((fact,i)=>`
+      <div class="fact-card">
+        <div class="fact-icon">${["💡","📚","🌿","🔎","⭐"][i%5]}</div>
+        <div><strong>Discovery No. ${i+1}</strong><p>${fact}</p></div>
+      </div>`).join("")}
+    <div class="note-paper"><strong>Traveler's note:</strong><br>${c.note}</div>
+  </div>`;
+}
+
+function showModal(){
+  const c=countries[currentIndex];
+  const visited=read.includes(currentIndex);
+
+  document.getElementById("modalContent").innerHTML=`
+    <div class="modal-top">
+      <span class="modal-flag">${c.flag}</span>
+      <span class="modal-stamp">${visited?"VISITED ✓":"NEW ADVENTURE"}</span>
+    </div>
+    <h2>${c.name}</h2>
+    <div class="modal-subtitle">${c.continent} · ${c.nickname}</div>
+    <div class="tabs">
+      ${tabNames.map(([id,label])=>`
+        <button class="tab ${activeTab===id?"active":""}" data-tab="${id}">${label}</button>
+      `).join("")}
+    </div>
+    <div class="tab-content">${panelContent(c)}</div>
+    <div class="modal-actions">
+      <button class="action primary" id="markRead">
+        ${visited?"Штамп уже в паспорте ✓":"Добавить штамп в паспорт"}
+      </button>
+      <button class="action secondary" id="nextBook">Следующая книга →</button>
+    </div>`;
+
+  document.querySelectorAll(".tab").forEach(button=>{
+    button.addEventListener("click",()=>{
+      activeTab=button.dataset.tab;
+      showModal();
+    });
+  });
+
+  document.getElementById("markRead").onclick=()=>{
+    if(!read.includes(currentIndex)){
+      read.push(currentIndex);
+      save();
+      renderBooks();
+    }
+    showModal();
+  };
+
+  document.getElementById("nextBook").onclick=nextBook;
+  document.getElementById("overlay").classList.add("show");
+}
+
+function nextBook(){
+  let next=currentIndex;
+  for(let i=0;i<countries.length;i++){
+    next=(next+1)%countries.length;
+    if(!read.includes(next))break;
+  }
+  openBook(next);
+}
+
+document.getElementById("filters").addEventListener("click",e=>{
+  const button=e.target.closest(".filter");
+  if(!button)return;
+  document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  activeFilter=button.dataset.filter;
+  renderBooks();
+});
+
+document.getElementById("close").onclick=()=>{
+  document.getElementById("overlay").classList.remove("show");
 };
-$("nextBookBtn").onclick = () => {
-  const i = COUNTRIES.findIndex(c => c.id === current.id);
-  openBook(COUNTRIES[(i + 1) % COUNTRIES.length].id, lastFocused);
-};
-$("closeBtn").onclick = closeCard;
-$("overlay").onclick = (e) => { if (e.target === $("overlay")) closeCard(); };
-document.onkeydown = (e) => { if (e.key === "Escape") closeCard(); };
-$("randomBtn").onclick = () => {
-  const unread = COUNTRIES.filter(c => !read.has(c.id));
-  const pool = unread.length ? unread : COUNTRIES;
-  openBook(pool[Math.floor(Math.random() * pool.length)].id);
-};
-$("resetBtn").onclick = () => {
-  if (!confirm("Убрать все звёздочки с книг?")) return;
-  read.clear(); localStorage.removeItem(STORE_KEY); renderLibrary();
+
+document.getElementById("overlay").addEventListener("click",e=>{
+  if(e.target.id==="overlay"){
+    document.getElementById("overlay").classList.remove("show");
+  }
+});
+
+document.getElementById("reset").onclick=()=>{
+  if(confirm("Точно начать путешествие заново? Все собранные штампы будут сброшены.")){
+    read=[];
+    save();
+    renderBooks();
+  }
 };
 
-renderLibrary();
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    document.getElementById("overlay").classList.remove("show");
+  }
+});
+
+renderBooks();
 </script>
 </body>
 </html>
