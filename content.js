@@ -1,406 +1,310 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Миф или Реальность? | Разрушители стереотипов</title>
-    <style>
-        :root {
-            --bg-color: #0a0a0f;
-            --card-bg: #15151e;
-            --text-main: #e2e2e8;
-            --text-muted: #888899;
-            --accent-cyan: #00f3ff;
-            --accent-magenta: #ff00ea;
-            --success: #00ff88;
-            --error: #ff3366;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Книжная полка путешественника</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: #f4e7d3;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: #2b1c12 radial-gradient(ellipse at 50% 0%, #4a3120 0%, #24170f 70%);
+  }
+  header { text-align: center; padding: 28px 16px 10px; }
+  h1 { margin: 0 0 6px; font-size: clamp(22px, 4vw, 34px); }
+  .subtitle { margin: 0 0 18px; opacity: .75; font-size: 15px; }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-        }
+  .panel { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
+  .progress-wrap { width: min(320px, 80vw); }
+  .bar { height: 10px; background: rgba(0,0,0,.35); border-radius: 20px; overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; border-radius: 20px;
+    background: linear-gradient(90deg, #e8b04b, #f6dd9a); transition: width .4s; }
+  .progress-text { font-size: 13px; opacity: .8; margin-top: 6px; }
 
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background-image: 
-                radial-gradient(circle at 10% 20%, rgba(0, 243, 255, 0.05) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(255, 0, 234, 0.05) 0%, transparent 40%);
-        }
+  .btn { border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08);
+    color: #f4e7d3; padding: 9px 16px; border-radius: 30px; cursor: pointer;
+    font-size: 14px; transition: .2s; }
+  .btn:hover { background: rgba(255,255,255,.2); }
 
-        .game-container {
-            width: 100%;
-            max-width: 500px;
-            position: relative;
-        }
+  main { max-width: 900px; margin: 0 auto; padding: 10px 14px 50px; }
+  .shelf { margin-bottom: 30px; }
+  .plaque { display: inline-block; margin: 0 0 8px 8px; padding: 3px 14px; font-size: 13px;
+    letter-spacing: 1px; text-transform: uppercase; color: #3a2a12; border-radius: 4px;
+    background: linear-gradient(#f0cf8c, #c99b45); box-shadow: 0 2px 4px rgba(0,0,0,.4); }
+  .books { display: flex; align-items: flex-end; gap: 9px; padding: 0 16px;
+    min-height: 250px; overflow-x: auto; }
+  .board { height: 16px; border-radius: 3px;
+    background: linear-gradient(#96612f, #5d3a1a);
+    box-shadow: 0 12px 20px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.2); }
+  .decor { margin-left: auto; padding-left: 18px; font-size: 34px; opacity: .85; user-select: none; }
 
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding: 0 10px;
-        }
+  /* КНИГА (корешок) */
+  .book {
+    position: relative; flex: 0 0 auto; width: 60px; border: 0; cursor: pointer;
+    padding: 12px 6px; color: #fff; background-color: var(--c);
+    background-image: linear-gradient(90deg, rgba(0,0,0,.4), rgba(255,255,255,.18) 20%,
+      rgba(255,255,255,0) 50%, rgba(0,0,0,.3));
+    border-radius: 4px 8px 8px 4px;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.3), 3px 5px 12px rgba(0,0,0,.5);
+    writing-mode: vertical-rl; text-orientation: mixed;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 15px; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.5);
+    transform-origin: bottom center; transition: transform .25s, box-shadow .25s;
+  }
+  .book:hover, .book:focus-visible { transform: translateY(-20px) rotate(-2deg);
+    box-shadow: 0 14px 22px rgba(0,0,0,.55); outline: none; }
+  .book .icon { font-size: 20px; }
+  .book.read::after { content: "★"; writing-mode: horizontal-tb; position: absolute;
+    bottom: 5px; left: 50%; transform: translateX(-50%); color: #ffdd8a; font-size: 14px; }
 
-        .progress-bar {
-            width: 100%;
-            height: 4px;
-            background: #222;
-            border-radius: 2px;
-            margin-bottom: 30px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
-            transition: width 0.4s ease;
-        }
-
-        .card {
-            background: var(--card-bg);
-            border: 1px solid #2a2a35;
-            border-radius: 24px;
-            padding: 30px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-            transition: transform 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .card::before {
-            content: "";
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
-            opacity: 0.7;
-        }
-
-        .emoji-icon {
-            font-size: 48px;
-            margin-bottom: 15px;
-            display: block;
-            text-align: center;
-        }
-
-        .myth-text {
-            font-size: 22px;
-            font-weight: 600;
-            text-align: center;
-            line-height: 1.4;
-            margin-bottom: 30px;
-            min-height: 80px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .options {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .btn {
-            flex: 1;
-            padding: 15px;
-            border-radius: 12px;
-            border: 2px solid #333;
-            background: transparent;
-            color: var(--text-main);
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn:hover:not(:disabled) {
-            border-color: var(--accent-cyan);
-            background: rgba(0, 243, 255, 0.05);
-            transform: translateY(-2px);
-        }
-
-        .btn:active:not(:disabled) {
-            transform: scale(0.95);
-        }
-
-        .btn.correct {
-            border-color: var(--success);
-            background: rgba(0, 255, 136, 0.1);
-            color: var(--success);
-        }
-
-        .btn.wrong {
-            border-color: var(--error);
-            background: rgba(255, 51, 102, 0.1);
-            color: var(--error);
-        }
-
-        .truth-box {
-            background: rgba(255, 255, 255, 0.03);
-            border-left: 3px solid var(--accent-cyan);
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 20px;
-            display: none;
-            animation: fadeIn 0.4s ease;
-        }
-
-        .truth-box h3 {
-            color: var(--accent-cyan);
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 8px;
-        }
-
-        .truth-box p {
-            font-size: 15px;
-            line-height: 1.5;
-            color: var(--text-muted);
-        }
-
-        .next-btn {
-            width: 100%;
-            margin-top: 20px;
-            padding: 15px;
-            border-radius: 12px;
-            border: none;
-            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
-            color: #000;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            display: none;
-            transition: opacity 0.2s;
-        }
-
-        .next-btn:hover {
-            opacity: 0.9;
-        }
-
-        .score-display {
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 14px;
-            margin-top: 15px;
-        }
-
-        .final-screen {
-            text-align: center;
-            display: none;
-        }
-
-        .final-screen h2 {
-            font-size: 28px;
-            margin-bottom: 10px;
-            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .final-screen p {
-            color: var(--text-muted);
-            margin-bottom: 30px;
-            font-size: 16px;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .fade-out {
-            animation: fadeOut 0.3s ease forwards;
-        }
-
-        @keyframes fadeOut {
-            to { opacity: 0; transform: scale(0.95); }
-        }
-    </style>
+  /* КАРТОЧКА СТРАНЫ */
+  .overlay { position: fixed; inset: 0; display: none; place-items: center; padding: 16px;
+    background: rgba(20,12,6,.75); backdrop-filter: blur(3px); z-index: 10; }
+  .overlay.open { display: grid; }
+  .card { position: relative; width: min(660px, 100%); max-height: 90vh; overflow: auto;
+    background: #fdf4e3; color: #2d1f13; border-radius: 14px; padding: 28px;
+    border-left: 10px solid var(--c, #c99b45);
+    box-shadow: 0 24px 60px rgba(0,0,0,.6); animation: pop .28s ease; }
+  @keyframes pop { from { transform: scale(.9) translateY(20px); opacity: 0; } }
+  .card h2 { margin: 0 0 4px; font-size: 28px; }
+  .tag { display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 20px;
+    background: #efe0c4; color: #6b5334; }
+  .card-body { display: flex; gap: 22px; margin-top: 18px; flex-wrap: wrap; }
+  .flag { width: 190px; max-width: 100%; border-radius: 6px; border: 1px solid rgba(0,0,0,.2);
+    box-shadow: 0 4px 10px rgba(0,0,0,.2); }
+  .flag-emoji { font-size: 90px; line-height: 1; }
+  .info { flex: 1; min-width: 200px; }
+  .capital { font-size: 17px; margin: 0 0 14px; }
+  .fact { background: #fff9ea; border-left: 4px solid #e0aa4c; padding: 12px 14px;
+    border-radius: 0 8px 8px 0; font-size: 15px; line-height: 1.5; }
+  .card-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .btn-dark { background: #3b2a19; color: #fdf4e3; border: 0; padding: 10px 18px;
+    border-radius: 30px; cursor: pointer; font-size: 14px; }
+  .btn-dark:hover { background: #55402a; }
+  .btn-light { background: #efe0c4; color: #3b2a19; border: 0; padding: 10px 18px;
+    border-radius: 30px; cursor: pointer; font-size: 14px; }
+  .close { position: absolute; top: 10px; right: 12px; border: 0; background: none;
+    font-size: 26px; cursor: pointer; color: #8a7355; line-height: 1; }
+  footer { text-align: center; padding: 0 16px 30px; font-size: 13px; opacity: .55; }
+</style>
 </head>
 <body>
 
-    <div class="game-container">
-        <div class="header">
-            <div style="font-weight: bold; letter-spacing: 1px; font-size: 12px; color: var(--text-muted);">MYTH OR REALITY</div>
-            <div class="score-display" id="scoreDisplay">Очки: 0</div>
-        </div>
-        
-        <div class="progress-bar">
-            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
-        </div>
-
-        <div class="card" id="gameCard">
-            <span class="emoji-icon" id="emoji">🧠</span>
-            <div class="myth-text" id="mythText">Загрузка...</div>
-            
-            <div class="options" id="optionsContainer">
-                <button class="btn" onclick="checkAnswer(0)">🤔 Это миф</button>
-                <button class="btn" onclick="checkAnswer(1)">🧐 Это правда</button>
-            </div>
-
-            <div class="truth-box" id="truthBox">
-                <h3>💡 На самом деле:</h3>
-                <p id="truthText"></p>
-            </div>
-
-            <button class="next-btn" id="nextBtn" onclick="nextFact()">Дальше ➔</button>
-        </div>
-
-        <div class="final-screen" id="finalScreen">
-            <h2>Тест пройден!</h2>
-            <p id="finalMessage">Ты набрал 0 из 5. Мир полон сюрпризов!</p>
-            <button class="next-btn" style="display: block;" onclick="restartGame()">Пройти заново 🔄</button>
-        </div>
+<header>
+  <h1>📚 Книжная полка путешественника</h1>
+  <p class="subtitle">Нажми на книгу — и узнаешь о стране: флаг, столица и интересный факт</p>
+  <div class="panel">
+    <div class="progress-wrap">
+      <div class="bar"><span id="barFill"></span></div>
+      <div class="progress-text" id="progressText"></div>
     </div>
+    <button class="btn" id="randomBtn">🎲 Случайная книга</button>
+    <button class="btn" id="resetBtn">↺ Сбросить прогресс</button>
+  </div>
+</header>
 
-    <script>
-        const facts = [
-            {
-                emoji: "🌕",
-                myth: "Флаг Палау — это солнце на фоне голубого неба.",
-                isMyth: true,
-                truth: "На самом деле это полная Луна над водой. Для жителей Палау луна — символ мира, зрелости и спокойствия, а не солнце. Полнолуние считается лучшим временем для праздников и важных дел."
-            },
-            {
-                emoji: "🍵",
-                myth: "Слова 'Чай' и 'Ти' (Tea) — это просто разные переводы одного и того же китайского слова.",
-                isMyth: true,
-                truth: "Всё дело в логистике! 'Ча' (чай, chai) распространялось по Шёлковому пути (суша). А 'Те' (tea, thé) пошло от морских торговцев из провинции Фуцзянь, которые произносили это как 'те'. То, как ты называешь напиток, зависит от того, как твои предки до него добирались!"
-            },
-            {
-                emoji: "🧱",
-                myth: "Великая Китайская стена — единственный рукотворный объект, видимый из космоса невооружённым глазом.",
-                isMyth: true,
-                truth: "Астронавты подтверждают: из космоса (и уж тем более с Луны) её вообще не видно без бинокля. Зато отлично видны огни ночных городов, дамбы в Нидерландах и теплицы в испанской Альмерии."
-            },
-            {
-                emoji: "🍓",
-                myth: "Клубника — это ягода.",
-                isMyth: true,
-                truth: "Ботанический факт, ломающий мозг: клубника — это 'многоорешек'. А вот банан, арбуз и тыква — настоящие ягоды. Да, ты только что съел ягодный салат."
-            },
-            {
-                emoji: "🐠",
-                myth: "Золотые рыбки помнят события только 3 секунды.",
-                isMyth: true,
-                truth: "Учёные доказали, что рыбы могут помнить вещи до нескольких месяцев. Их можно даже дрессировать и учить проходить лабиринты. Так что твой питомец точно помнит, что ты его не покормил."
-            }
-        ];
+<main id="library"></main>
 
-        let currentFact = 0;
-        let score = 0;
-        let answered = false;
+<footer>Сделано с любовью к географии ·_flags: flagcdn.com_</footer>
 
-        const mythText = document.getElementById('mythText');
-        const emoji = document.getElementById('emoji');
-        const truthBox = document.getElementById('truthBox');
-        const truthText = document.getElementById('truthText');
-        const optionsContainer = document.getElementById('optionsContainer');
-        const nextBtn = document.getElementById('nextBtn');
-        const progressFill = document.getElementById('progressFill');
-        const scoreDisplay = document.getElementById('scoreDisplay');
-        const gameCard = document.getElementById('gameCard');
-        const finalScreen = document.getElementById('finalScreen');
-        const finalMessage = document.getElementById('finalMessage');
+<div class="overlay" id="overlay">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <button class="close" id="closeBtn" aria-label="Закрыть">×</button>
+    <h2 id="cardTitle"></h2>
+    <span class="tag" id="cardTag"></span>
+    <div class="card-body">
+      <div id="flagBox"></div>
+      <div class="info">
+        <p class="capital">🏛️ <b>Столица:</b> <span id="cardCapital"></span></p>
+        <div class="fact" id="cardFact"></div>
+      </div>
+    </div>
+    <div class="card-actions">
+      <button class="btn-dark" id="moreFactBtn">✨ Ещё факт</button>
+      <button class="btn-light" id="nextBookBtn">Следующая книга →</button>
+    </div>
+  </div>
+</div>
 
-        function loadFact() {
-            answered = false;
-            const fact = facts[currentFact];
-            
-            // Анимация смены карточки
-            gameCard.classList.add('fade-out');
-            
-            setTimeout(() => {
-                emoji.textContent = fact.emoji;
-                mythText.textContent = fact.myth;
-                truthText.textContent = fact.truth;
-                truthBox.style.display = 'none';
-                nextBtn.style.display = 'none';
-                
-                const buttons = optionsContainer.querySelectorAll('.btn');
-                buttons.forEach(btn => {
-                    btn.disabled = false;
-                    btn.className = 'btn';
-                });
+<script>
+/* ======= ДАННЫЕ: добавляй страны сюда ======= */
+const COUNTRIES = [
+  { id:"fr", name:"Франция", capital:"Париж", continent:"Европа", code:"fr", flag:"🇫🇷", icon:"🗼", color:"#2f5fa8", h:215, facts:[
+    "Эйфелева башня летом становится выше на 10–15 см: металл нагревается и расширяется.",
+    "Лувр — один из самых посещаемых музеев мира. Если задерживаться у каждого экспоната на 30 секунд, на весь музей уйдёт несколько месяцев." ]},
+  { id:"it", name:"Италия", capital:"Рим", continent:"Европа", code:"it", flag:"🇮🇹", icon:"🍕", color:"#1f8a4c", h:230, facts:[
+    "Ватикан — самое маленькое государство в мире — находится прямо внутри города Рима.",
+    "Везувий — единственный действующий вулкан на континентальной части Европы." ]},
+  { id:"de", name:"Германия", capital:"Берлин", continent:"Европа", code:"de", flag:"🇩🇪", icon:"🏰", color:"#3a3a3a", h:200, facts:[
+    "В Германии насчитывают около 3000 сортов хлеба — больше, чем где-либо в мире.",
+    "Здесь больше 20 тысяч замков: некоторые стоят на скалах, другие посреди озёр." ]},
+  { id:"es", name:"Испания", capital:"Мадрид", continent:"Европа", code:"es", flag:"🇪🇸", icon:"💃", color:"#c0392b", h:222, facts:[
+    "Раз в год в Испании проходит «Ла Томатина» — битва, где люди бросают друг в друга помидоры.",
+    "Храм Саграда Фамилия в Барселоне строят уже больше 140 лет." ]},
+  { id:"gr", name:"Греция", capital:"Афины", continent:"Европа", code:"gr", flag:"🇬🇷", icon:"🏛️", color:"#2b7fb8", h:196, facts:[
+    "Именно в Греции придумали Олимпийские игры — первые прошли почти 2800 лет назад.",
+    "Слово «алфавит» произошло от названий первых двух греческих букв: альфа и бета." ]},
 
-                progressFill.style.width = `${(currentFact / facts.length) * 100}%`;
-                gameCard.classList.remove('fade-out');
-            }, 300);
-        }
+  { id:"jp", name:"Япония", capital:"Токио", continent:"Азия", code:"jp", flag:"🇯🇵", icon:"🌸", color:"#b8365a", h:225, facts:[
+    "В Японии около 4 миллионов торговых автоматов — в них можно купить даже горячий суп.",
+    "Скоростные поезда синкансэн опаздывают в среднем меньше чем на минуту." ]},
+  { id:"cn", name:"Китай", capital:"Пекин", continent:"Азия", code:"cn", flag:"🇨🇳", icon:"🐉", color:"#c62828", h:235, facts:[
+    "Великая Китайская стена тянется больше чем на 20 000 километров.",
+    "В Китае изобрели бумагу, компас, порох и книгопечатание." ]},
+  { id:"in", name:"Индия", capital:"Нью-Дели", continent:"Азия", code:"in", flag:"🇮🇳", icon:"🐘", color:"#e07b1f", h:210, facts:[
+    "Индия — самая населённая страна мира: здесь живёт более 1,4 миллиарда человек.",
+    "Шахматы придумали в Индии, древняя игра называлась «чатуранга»." ]},
+  { id:"tr", name:"Турция", capital:"Анкара", continent:"Азия", code:"tr", flag:"🇹🇷", icon:"🕌", color:"#a5223c", h:200, facts:[
+    "Стамбул стоит на двух континентах: часть города в Европе, часть в Азии.",
+    "Тюльпаны попали в Европу из Турции, а вовсе не из Нидерландов." ]},
 
-        function checkAnswer(userChoice) {
-            if (answered) return;
-            answered = true;
+  { id:"eg", name:"Египет", capital:"Каир", continent:"Африка", code:"eg", flag:"🇪🇬", icon:"🐫", color:"#c9a227", h:228, facts:[
+    "Пирамида Хеопса почти 4000 лет была самым высоким сооружением на Земле.",
+    "Древние египтяне писали картинками — иероглифами. Расшифровать их помог Розеттский камень." ]},
+  { id:"ke", name:"Кения", capital:"Найроби", continent:"Африка", code:"ke", flag:"🇰🇪", icon:"🦁", color:"#1e7a46", h:205, facts:[
+    "Прямо рядом с Найроби есть национальный парк, где львы гуляют на фоне городских небоскрёбов.",
+    "Каждый год через Кению и Танзанию проходит великое переселение: больше миллиона антилоп гну." ]},
+  { id:"ma", name:"Марокко", capital:"Рабат", continent:"Африка", code:"ma", flag:"🇲🇦", icon:"🧿", color:"#9c2b2b", h:218, facts:[
+    "В городе Шефшауэн почти все дома, стены и лестницы выкрашены в синий цвет.",
+    "Университет Аль-Карауин в Фесе основан в 859 году женщиной по имени Фатима аль-Фихри — он считается старейшим действующим университетом мира." ]},
 
-            const fact = facts[currentFact];
-            const buttons = optionsContainer.querySelectorAll('.btn');
-            
-            // userChoice: 0 = Миф, 1 = Правда
-            const userSaidIsMyth = userChoice === 0;
-            const isCorrect = userSaidIsMyth === fact.isMyth;
+  { id:"br", name:"Бразилия", capital:"Бразилиа", continent:"Америка", code:"br", flag:"🇧🇷", icon:"🦜", color:"#128a4a", h:232, facts:[
+    "Амазонка — самая полноводная река мира, а в её лесах живёт около 10% всех известных видов животных.",
+    "Бразилия — единственная страна Южной Америки, где говорят на португальском языке." ]},
+  { id:"ca", name:"Канада", capital:"Оттава", continent:"Америка", code:"ca", flag:"🇨🇦", icon:"🍁", color:"#c33c3c", h:212, facts:[
+    "В Канаде больше озёр, чем во всех остальных странах мира вместе взятых.",
+    "Чтобы получить 1 литр кленового сиропа, нужно около 40 литров сока клёна." ]},
+  { id:"mx", name:"Мексика", capital:"Мехико", continent:"Америка", code:"mx", flag:"🇲🇽", icon:"🌮", color:"#1f7a5a", h:198, facts:[
+    "Шоколад родом из Мексики: ацтеки пили горький напиток из какао-бобов.",
+    "Мехико построен на месте древнего города Теночтитлан и постепенно опускается в мягкую почву." ]},
+  { id:"ar", name:"Аргентина", capital:"Буэнос-Айрес", continent:"Америка", code:"ar", flag:"🇦🇷", icon:"🎻", color:"#3d8fc4", h:220, facts:[
+    "Аргентина — родина танго.",
+    "Здесь нашли аргентинозавра: он весил около 70 тонн, как десять слонов." ]},
 
-            if (isCorrect) {
-                score++;
-                scoreDisplay.textContent = `Очки: ${score}`;
-                buttons[userChoice].classList.add('correct');
-            } else {
-                buttons[userChoice].classList.add('wrong');
-                // Подсвечиваем правильный ответ
-                const correctIndex = fact.isMyth ? 0 : 1;
-                buttons[correctIndex].classList.add('correct');
-            }
+  { id:"au", name:"Австралия", capital:"Канберра", continent:"Океания", code:"au", flag:"🇦🇺", icon:"🦘", color:"#1f4f9c", h:226, facts:[
+    "Большинство животных Австралии — кенгуру, коалы, вомбаты — не встречаются больше нигде на планете.",
+    "Большой Барьерный риф — самая большая система коралловых рифов в мире, её видно из космоса." ]},
+  { id:"nz", name:"Новая Зеландия", capital:"Веллингтон", continent:"Океания", code:"nz", flag:"🇳🇿", icon:"🥝", color:"#2b6b52", h:208, facts:[
+    "Овец здесь примерно в 5 раз больше, чем людей.",
+    "Маори называют страну Аотеароа — «страна длинного белого облака»." ]},
+];
 
-            buttons.forEach(btn => btn.disabled = true);
-            
-            truthBox.style.display = 'block';
-            nextBtn.style.display = 'block';
-            nextBtn.textContent = currentFact === facts.length - 1 ? 'Показать результат 🏆' : 'Дальше ➔';
-        }
+const CONTINENTS = ["Европа", "Азия", "Африка", "Америка", "Океания"];
+const DECOR = { "Европа":"🌍", "Азия":"🕯️", "Африка":"🪴", "Америка":"🧭", "Океания":"🐚" };
+const STORE_KEY = "bookshelf-read-v1";
 
-        function nextFact() {
-            currentFact++;
-            if (currentFact < facts.length) {
-                loadFact();
-            } else {
-                showFinalScreen();
-            }
-        }
+let read = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || "[]"));
+let current = null, factIndex = 0, lastFocused = null;
 
-        function showFinalScreen() {
-            gameCard.style.display = 'none';
-            finalScreen.style.display = 'block';
-            
-            let msg = "";
-            if (score === facts.length) msg = "Идеально! Ты настоящий разоблачитель фейков. 🕵️‍♂️";
-            else if (score >= 3) msg = `Неплохо! ${score} из ${facts.length}. Ты знаешь больше, чем кажется. 🧠`;
-            else msg = `${score} из ${facts.length}. Мир полон сюрпризов, попробуй ещё раз! 🔄`;
-            
-            finalMessage.textContent = msg;
-        }
+const $ = (id) => document.getElementById(id);
 
-        function restartGame() {
-            currentFact = 0;
-            score = 0;
-            scoreDisplay.textContent = `Очки: 0`;
-            finalScreen.style.display = 'none';
-            gameCard.style.display = 'block';
-            loadFact();
-        }
+/* --- строим полки --- */
+function renderLibrary() {
+  $("library").innerHTML = "";
+  CONTINENTS.forEach(cont => {
+    const list = COUNTRIES.filter(c => c.continent === cont);
+    if (!list.length) return;
+    const shelf = document.createElement("section");
+    shelf.className = "shelf";
+    shelf.innerHTML = `<span class="plaque">${cont}</span>`;
+    const books = document.createElement("div");
+    books.className = "books";
+    list.forEach(c => {
+      const b = document.createElement("button");
+      b.className = "book" + (read.has(c.id) ? " read" : "");
+      b.style.setProperty("--c", c.color);
+      b.style.height = c.h + "px";
+      b.dataset.id = c.id;
+      b.title = c.name;
+      b.innerHTML = `<span class="icon">${c.icon}</span><span>${c.name}</span>`;
+      b.onclick = () => openBook(c.id, b);
+      books.appendChild(b);
+    });
+    const decor = document.createElement("div");
+    decor.className = "decor";
+    decor.textContent = DECOR[cont] || "📖";
+    books.appendChild(decor);
+    shelf.appendChild(books);
+    shelf.insertAdjacentHTML("beforeend", '<div class="board"></div>');
+    $("library").appendChild(shelf);
+  });
+  updateProgress();
+}
 
-        // Инициализация
-        loadFact();
-    </script>
+function updateProgress() {
+  const total = COUNTRIES.length, done = read.size;
+  $("barFill").style.width = (done / total * 100) + "%";
+  $("progressText").textContent = done === total
+    ? `🎉 Все книги прочитаны! ${done} из ${total}`
+    : `Прочитано ${done} из ${total}`;
+}
+
+/* --- карточка страны --- */
+function openBook(id, btn) {
+  const c = COUNTRIES.find(x => x.id === id);
+  current = c; factIndex = 0; lastFocused = btn || null;
+
+  document.querySelector(".card").style.setProperty("--c", c.color);
+  $("cardTitle").textContent = c.icon + " " + c.name;
+  $("cardTag").textContent = c.continent;
+  $("cardCapital").textContent = c.capital;
+  showFact();
+
+  // флаг-картинка, а если интернета нет — эмодзи
+  const box = $("flagBox");
+  box.innerHTML = "";
+  const img = document.createElement("img");
+  img.className = "flag";
+  img.alt = "Флаг: " + c.name;
+  img.src = `https://flagcdn.com/w320/${c.code}.png`;
+  img.onerror = () => { box.innerHTML = `<div class="flag-emoji">${c.flag}</div>`; };
+  box.appendChild(img);
+
+  $("overlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+  $("closeBtn").focus();
+
+  read.add(c.id);
+  localStorage.setItem(STORE_KEY, JSON.stringify([...read]));
+  const book = document.querySelector(`.book[data-id="${c.id}"]`);
+  if (book) book.classList.add("read");
+  updateProgress();
+}
+
+function showFact() {
+  $("cardFact").textContent = current.facts[factIndex];
+  $("moreFactBtn").style.display = current.facts.length > 1 ? "" : "none";
+}
+
+function closeCard() {
+  $("overlay").classList.remove("open");
+  document.body.style.overflow = "";
+  if (lastFocused) lastFocused.focus();
+}
+
+$("moreFactBtn").onclick = () => {
+  factIndex = (factIndex + 1) % current.facts.length;
+  showFact();
+};
+$("nextBookBtn").onclick = () => {
+  const i = COUNTRIES.findIndex(c => c.id === current.id);
+  openBook(COUNTRIES[(i + 1) % COUNTRIES.length].id, lastFocused);
+};
+$("closeBtn").onclick = closeCard;
+$("overlay").onclick = (e) => { if (e.target === $("overlay")) closeCard(); };
+document.onkeydown = (e) => { if (e.key === "Escape") closeCard(); };
+$("randomBtn").onclick = () => {
+  const unread = COUNTRIES.filter(c => !read.has(c.id));
+  const pool = unread.length ? unread : COUNTRIES;
+  openBook(pool[Math.floor(Math.random() * pool.length)].id);
+};
+$("resetBtn").onclick = () => {
+  if (!confirm("Убрать все звёздочки с книг?")) return;
+  read.clear(); localStorage.removeItem(STORE_KEY); renderLibrary();
+};
+
+renderLibrary();
+</script>
 </body>
 </html>
